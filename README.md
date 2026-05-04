@@ -218,6 +218,8 @@ DELETE /api/notas/:id
 - Búsqueda/filtrado en tiempo real por título o contenido
 - Estados de carga y manejo de errores
 - Estado global centralizado con Context API + useReducer
+- Navegación interna a una demo de PokéAPI
+- Vista previa de cada Pokémon con imagen, nombre capitalizado y acceso a detalles
 
 ---
 
@@ -250,6 +252,65 @@ La información principal de la app vive en `frontend/src/context/NotaContext.js
 2. `NotaForm` usa el contexto para crear o editar notas.
 3. `NotaList` y `NotaItem` usan el contexto para editar o eliminar.
 4. `FiltroNotas` actualiza la búsqueda global sin prop drilling.
+
+---
+
+## 🧩 Demo PokéAPI
+
+La implementación de `frontend/src/examples/PokemonHooksDemo.jsx` se agregó como una vista alternativa dentro de la app. Desde el botón `Ir a demo Pokémon` se puede navegar al listado de Pokémon consumido desde la PokéAPI, y desde allí volver a la pantalla principal.
+
+### Qué muestra cada tarjeta
+
+- Imagen de vista previa del Pokémon.
+- Nombre formateado con la primera letra en mayúscula.
+- Acceso a la vista de detalle al hacer clic.
+
+### Qué muestra el detalle
+
+- Imagen oficial del Pokémon.
+- Tipos asociados.
+- Movimientos asociados, mostrando los primeros 8.
+
+### Hooks usados en la demo
+
+#### `useCallback`
+
+Se usa para memorizar handlers que se pasan a componentes hijos o se reutilizan en la vista:
+
+- `handleSearchChange`
+- `handleSelectPokemon`
+- `clearSelection`
+
+Esto evita crear nuevas referencias en cada render y ayuda a que `memo` funcione mejor.
+
+#### `useMemo`
+
+Se usa para memorizar valores derivados de los datos ya cargados:
+
+- `filteredPokemons`: filtra la lista según la búsqueda.
+- `pokemonNames`: deriva la cantidad de resultados.
+- `pokemonsWithPreview`: agrega la URL de imagen de vista previa a cada Pokémon.
+- `memoizedMoves`: conserva la lista de movimientos del Pokémon seleccionado.
+
+Esto evita recalcular listas y transformaciones en cada render cuando los datos no cambiaron.
+
+#### `memo`
+
+Se usa en dos componentes:
+
+- `PokemonCard`
+- `PokemonDetails`
+
+Sirve para que esos componentes no se vuelvan a renderizar si sus props siguen iguales. Es especialmente útil en el listado, porque evita renderizar tarjetas innecesariamente cuando cambia solo la búsqueda o el Pokémon seleccionado.
+
+### Flujo de la demo
+
+1. `useEffect` carga el listado base desde la PokéAPI.
+2. `useMemo` filtra el listado según el texto ingresado.
+3. `PokemonCard` muestra cada tarjeta con imagen y nombre capitalizado.
+4. Al hacer clic en una tarjeta, `useCallback` activa la selección.
+5. Otro `useEffect` carga el detalle del Pokémon seleccionado.
+6. `PokemonDetails` muestra imagen, tipos y movimientos.
 
 ---
 
